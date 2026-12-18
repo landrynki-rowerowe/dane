@@ -520,6 +520,7 @@ try {
     if ($st) logln("Zbudowano dane wejściowe: {$st['wiersze']} godzin ({$st['od']} – {$st['do']}), liczników: {$st['liczniki']}"
       . ($st["ztp_wiersze"] ? ", pomiarów ZTP: {$st['ztp_wiersze']}" : "")
       . ($st["ztp_bledne"] ? ", błędnych wierszy ZTP: {$st['ztp_bledne']}" : "")
+      . (!empty($st["ztp_duplikaty"]) ? ", powtórzonych godzin ZTP: {$st['ztp_duplikaty']}" : "")
       . ($st["brak_kolumn_arkusza"] ? ", brak w arkuszu: " . implode(", ", $st["brak_kolumn_arkusza"]) : ""));
   } elseif ($needDownload) {
     logln("Pobieram CSV…");

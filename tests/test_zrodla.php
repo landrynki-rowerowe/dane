@@ -57,6 +57,7 @@ ok($v("2025-10-26 02:00", "tel") === "7", "arkusz: zdublowana godzina 02:00 zsum
 ok($v("2025-10-26 03:00", "tel") === "0" && $v("2025-10-26 04:00", "tel") === "", "arkusz: 0 i puste rozróżnione");
 ok($v("2026-01-01 12:00", "aaa") === "10", "drugi plik roczny wczytany");
 ok($v("2025-06-15 12:00", "aaa") === "", "przerwa między okresami: puste wiersze");
+ok($v("2026-01-01 14:00", "aaa") === "99" && $st["ztp_duplikaty"] === 1, "ta sama godzina kanału dwa razy: liczy się raz, wygrywa późniejszy wiersz");
 ok($st["ztp_bledne"] === 1, "błędny wiersz ZTP policzony");
 ok($st["ztp_pominiete"] > 0, "kanał spoza mapowania pominięty");
 

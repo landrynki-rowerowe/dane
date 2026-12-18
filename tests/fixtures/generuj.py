@@ -47,6 +47,7 @@ for t in wiersze():
         add(100003, 900022, 2)
     add(100099, 999999, 50)
 pliki["godzinowe_2025.csv"].append([100001, 900001, "2025-10-25T10:30:00Z", "", "abc"])  # błędny wiersz
+pliki["godzinowe_2026.csv"].append([100001, 900001, "2026-01-01T13:00:00Z", "2026-01-01T14:00:00+01:00", 99])  # duplikat: wygrywa późniejszy
 
 meta = []
 for nazwa, rows in sorted(pliki.items()):

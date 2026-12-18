@@ -71,11 +71,9 @@ function dz_pobierz(string $url): string|false {
 }
 
 function dz_adresPliku(string $indexUrl, string $url): string {
-  if (preg_match('#^https?://#', $url)) {
-    $a = parse_url($url); $b = parse_url($indexUrl);
-    if (($a["host"] ?? "") !== ($b["host"] ?? null)) throw new RuntimeException("Plik spoza serwera index.json: $url");
-    return $url;
-  }
+  // Adres względny (obok index.json) albo pełny adres https (np. Dysk Google ZTP).
+  if (preg_match('#^https://#', $url)) return $url;
+  if (preg_match('#^[a-z]+:#i', $url)) throw new RuntimeException("Niedozwolony adres pliku: $url");
   return substr($indexUrl, 0, (int)strrpos($indexUrl, "/") + 1) . $url;
 }
 
@@ -223,7 +221,12 @@ function dz_zbudujCsv(array $map, array $plikiZtp, ?string $arkusz, string $outP
     foreach (array_keys($kanalyZtp) as $k) $wart["ztp:$k"] = array_fill(0, $n, null);
     foreach (array_keys($arkIdx) as $k) $wart["arkusz:$k"] = array_fill(0, $n, null);
 
-    // --- Przebieg 2: wartości
+    // --- Przebieg 2: wartości. ZTP najpierw po godzinach UTC: ta sama godzina kanału w kilku
+    // plikach (np. plik roczny i miesięczny) liczy się raz, wygrywa późniejszy plik (kolejność nazw).
+    $nUtc = count($utcDoWiersza);
+    $utcWart = [];
+    foreach (array_keys($kanalyZtp) as $k) $utcWart[$k] = array_fill(0, $nUtc, null);
+    $stat["ztp_duplikaty"] = 0;
     foreach ($kanalyZtp ? $plikiZtp : [] as $p) {
       $fh = fopen($p, "r"); $h = array_flip(dz_czytajNaglowek($fh));
       $iC = $h["channel_id"]; $iT = $h["start_utc"]; $iL = $h["liczba"];
@@ -234,13 +237,21 @@ function dz_zbudujCsv(array $map, array $plikiZtp, ?string $arkusz, string $outP
         $ls = trim((string)($r[$iL] ?? ""));
         if ($ls === "") continue;                       // brak pomiaru
         if ($ts === null || !ctype_digit($ls)) { $stat["ztp_bledne"]++; continue; }
-        $w = $utcDoWiersza[intdiv($ts - $tMin, 3600)];
-        $klucz = "ztp:$c";
-        $wart[$klucz][$w] = ($wart[$klucz][$w] ?? 0) + (int)$ls;
-        $stat["ztp_wiersze"]++;
+        $hi = intdiv($ts - $tMin, 3600);
+        if ($utcWart[$c][$hi] !== null) $stat["ztp_duplikaty"]++; else $stat["ztp_wiersze"]++;
+        $utcWart[$c][$hi] = (int)$ls;
       }
       fclose($fh);
     }
+    foreach ($utcWart as $c => $vals) {
+      $klucz = "ztp:$c";
+      foreach ($vals as $hi => $v) {
+        if ($v === null) continue;
+        $w = $utcDoWiersza[$hi];                      // jesień: dwie godziny UTC -> jeden wiersz (suma)
+        $wart[$klucz][$w] = ($wart[$klucz][$w] ?? 0) + $v;
+      }
+    }
+    unset($utcWart);
     if ($arkFh) {
       rewind($arkFh); dz_czytajNaglowek($arkFh);
       while (($r = fgetcsv($arkFh, 0, ",", "\"", "")) !== false) {
