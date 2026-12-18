@@ -1,0 +1,35 @@
+{
+  "wersja_formatu": "1.0",
+  "zaktualizowano": "2026-12-18T06:05:00+01:00",
+  "licencja": {
+    "nazwa": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.pl"
+  },
+  "informacja_o_zrodle": "Dane: Zarząd Transportu Publicznego w Krakowie (TEKST TESTOWY)",
+  "pliki": [
+    {
+      "nazwa": "liczniki.csv",
+      "url": "liczniki.csv",
+      "zaktualizowano": "2026-12-18T06:05:00+01:00",
+      "sha256": "a7174a982ab80ba3e70fd3502ec371a436c8eb4b29216dbe23a689b7db4f274c"
+    },
+    {
+      "nazwa": "godzinowe_2025.csv",
+      "url": "godzinowe_2025.csv",
+      "zaktualizowano": "2026-12-18T06:05:00+01:00",
+      "sha256": "4dd8da902dbf8e2ac0eca809216fc0a871089f57e5d24e9f61372a9619b6a78f"
+    },
+    {
+      "nazwa": "godzinowe_2026.csv",
+      "url": "godzinowe_2026.csv",
+      "zaktualizowano": "2026-12-18T06:05:00+01:00",
+      "sha256": "688d8a896b6ebe7ba05fa09690b4490f3c65ce485d18c2d904acd832e8a65d0c"
+    }
+  ],
+  "zmiany": [
+    {
+      "data": "2026-12-18",
+      "opis": "Pliki testowe"
+    }
+  ]
+}

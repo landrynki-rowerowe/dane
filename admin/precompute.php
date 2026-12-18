@@ -15,6 +15,14 @@ $MIN_HOURS_VALID_DAY = 20;
 // godziny z serii są traktowane jako BRAK DANYCH. Telraam (zera w nocy są normalne) jest pomijany.
 $ZERO_RUN_MIN_HOURS = 48;
 
+// Źródło danych godzinowych:
+//   "arkusz" – jak dotąd: gotowy plik z Arkusza Google ($CSV_URL),
+//   "zrodla" – plik budowany według data/zrodla.csv: kolumny z arkusza i/lub z otwartych danych ZTP
+//              (admin/zrodla_ztp.php). Wynik ma ten sam format, więc dalsze obliczenia się nie zmieniają.
+// Zmienne środowiskowe DANE_ZRODLO i ZTP_INDEX_URL nadpisują wartości poniżej (GitHub Actions, cron).
+$DATA_SOURCE   = getenv("DANE_ZRODLO") ?: "arkusz";
+$ZTP_INDEX_URL = getenv("ZTP_INDEX_URL") ?: "";   // adres index.json publikacji ZTP (uzupełnić po publikacji)
+
 $CSV_CACHE_TTL_SECONDS = 6 * 3600;
 // Liczniki optyczne, jeśli GeoJSON nie ma jeszcze pola properties.sensor_type.
 $FALLBACK_TELRAAM_IDS = ["chrobrego", "czarnowiejska", "pl_wolnica", "wielopole"];
@@ -26,7 +34,8 @@ $csvCache = $cacheDir . "/data.csv";
 $geoPath  = $root . "/data/counters.geojson";
 $exclPath = $root . "/data/data_exclusions.json";
 
-$force = isset($_POST["force"]) && $_POST["force"] === "1";
+$force = (isset($_POST["force"]) && $_POST["force"] === "1")
+  || (PHP_SAPI === "cli" && in_array("--force", $argv ?? [], true));   // cron: php admin/precompute.php --force
 $DT_RE = '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/';
 
 function logln(string $s): void {
@@ -479,7 +488,40 @@ try {
     $needDownload = true;
   }
 
-  if ($needDownload) {
+  if ($needDownload && $DATA_SOURCE === "zrodla") {
+    require_once __DIR__ . "/zrodla_ztp.php";
+    $map = dz_wczytajMapowanie($root . "/data/zrodla.csv");
+    $sheetCache = $cacheDir . "/arkusz.csv";
+    $plikiZtp = [];
+    if (array_filter($map, fn($m) => $m["zrodlo"] === "arkusz")) {
+      logln("Pobieram arkusz (kolumny z mapowania)…");
+      $csv = @file_get_contents($CSV_URL);
+      try {
+        if ($csv === false) throw new RuntimeException("Nie udało się pobrać arkusza.");
+        validateCsvText($csv, $sheetCache);
+        writeAtomic($sheetCache, $csv);
+      } catch (RuntimeException $e) {
+        if (!file_exists($sheetCache)) throw $e;
+        logln("UWAGA: " . $e->getMessage() . " Używam poprzedniej kopii arkusza.");
+      }
+      unset($csv);
+    }
+    try {
+      if (array_filter($map, fn($m) => $m["zrodlo"] === "ztp")) {
+        if ($ZTP_INDEX_URL === "") throw new RuntimeException("Mapowanie ma kanały ZTP, a ZTP_INDEX_URL jest pusty.");
+        $plikiZtp = dz_synchronizujZtp($ZTP_INDEX_URL, $cacheDir . "/ztp")["godzinowe"];
+      }
+      $st = dz_zbudujCsv($map, $plikiZtp, is_file($sheetCache) ? $sheetCache : null, $csvCache);
+    } catch (RuntimeException $e) {
+      if (!file_exists($csvCache)) throw $e;
+      logln("UWAGA: nie udało się zbudować danych (" . $e->getMessage() . "). Używam poprzednich.");
+      $st = null;
+    }
+    if ($st) logln("Zbudowano dane wejściowe: {$st['wiersze']} godzin ({$st['od']} – {$st['do']}), liczników: {$st['liczniki']}"
+      . ($st["ztp_wiersze"] ? ", pomiarów ZTP: {$st['ztp_wiersze']}" : "")
+      . ($st["ztp_bledne"] ? ", błędnych wierszy ZTP: {$st['ztp_bledne']}" : "")
+      . ($st["brak_kolumn_arkusza"] ? ", brak w arkuszu: " . implode(", ", $st["brak_kolumn_arkusza"]) : ""));
+  } elseif ($needDownload) {
     logln("Pobieram CSV…");
     $csv = @file_get_contents($CSV_URL);
     try {

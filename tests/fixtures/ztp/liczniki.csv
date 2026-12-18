@@ -1,0 +1,6 @@
+site_id,channel_id,nazwa,kierunek,lat,lon,data_od,data_do,uwagi
+100001,900001,Licznik testowy A,,50.06,19.94,2016-11-18,,
+100002,900011,Licznik testowy B,IN,50.05,19.95,2018-07-07,,
+100002,900012,Licznik testowy B,OUT,50.05,19.95,2018-07-07,,
+100003,900021,Licznik testowy C,,50.07,19.96,2016-11-18,2025-03-29,stary kanał
+100003,900022,Licznik testowy C,,50.07,19.96,2025-03-30,,kanał zastępczy

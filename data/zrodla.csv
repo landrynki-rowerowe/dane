@@ -1,0 +1,25 @@
+licznik,zrodlo,kanal,od,do,uwagi
+armii_kr,arkusz,armii_kr,,,Eco-Counter; po publikacji ZTP: zrodlo=ztp i channel_id
+bora_kom,arkusz,bora_kom,,,Eco-Counter
+brozka,arkusz,brozka,,,Eco-Counter
+bulwary,arkusz,bulwary,,,Eco-Counter
+dworzec_gl,arkusz,dworzec_gl,,,Eco-Counter
+grzegorzecka,arkusz,grzegorzecka,,,Eco-Counter
+jancarza,arkusz,jancarza,,,Eco-Counter; brak w zal. 1 do umowy ZTP
+kamienskiego,arkusz,kamienskiego,,,Eco-Counter
+klimeckiego,arkusz,klimeckiego,,,Eco-Counter; w ZTP dwa kanaly IN i OUT
+kopernika,arkusz,kopernika,,,Eco-Counter; w ZTP dwa kanaly IN i OUT
+kotlarska,arkusz,kotlarska,,,Eco-Counter
+mogilska,arkusz,mogilska,,,Eco-Counter; w 2022 kanal zastepczy
+monte_cass,arkusz,monte_cass,,,Eco-Counter
+nawojki,arkusz,nawojki,,,Eco-Counter
+niepolomska,arkusz,niepolomska,,,Eco-Counter
+nowohucka,arkusz,nowohucka,,,Eco-Counter
+smolensk,arkusz,smolensk,,,Eco-Counter
+tyniecka,arkusz,tyniecka,,,Eco-Counter
+wadowicka,arkusz,wadowicka,,,Eco-Counter
+wielicka,arkusz,wielicka,,,Eco-Counter
+wielopole,arkusz,wielopole,,,Telraam
+chrobrego,arkusz,chrobrego,,,Telraam
+czarnowiejska,arkusz,czarnowiejska,,,Telraam
+pl_wolnica,arkusz,pl_wolnica,,,Telraam

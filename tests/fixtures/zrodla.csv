@@ -1,0 +1,7 @@
+licznik,zrodlo,kanal,od,do,uwagi
+aaa,ztp,900001,,,jeden kanał
+bbb,ztp,900011,,,IN
+bbb,ztp,900012,,,OUT
+ccc,ztp,900021,,2025-03-29,stary kanał
+ccc,ztp,900022,2025-03-30,,kanał zastępczy
+tel,arkusz,tel,,,Telraam z arkusza
