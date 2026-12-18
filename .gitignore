@@ -1,0 +1,4 @@
+# Dane pobierane przez admin/zrodla_ztp.php (nie wersjonujemy)
+cache/ztp/
+cache/arkusz.csv
+cache/*.tmp.*

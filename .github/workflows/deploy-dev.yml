@@ -9,6 +9,16 @@ on:
         description: "Galez/tag do opublikowania w dane-dev"
         required: true
         default: "main"
+      zrodlo:
+        description: "Zrodlo danych: arkusz (jak dotad) albo zrodla (wg data/zrodla.csv, z otwartymi danymi ZTP)"
+        required: true
+        default: "arkusz"
+        type: choice
+        options: [arkusz, zrodla]
+      ztp_index_url:
+        description: "Adres index.json publikacji ZTP (tylko dla zrodla=zrodla z kanalami ZTP)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +51,15 @@ jobs:
           test -d api
           echo "PLIKI OK"
 
+      - name: Testy importera danych (pliki testowe)
+        run: |
+          set -euo pipefail
+          if [ -f tests/test_zrodla.php ]; then php tests/test_zrodla.php; else echo "brak testow w tej galezi"; fi
+
       - name: Wygeneruj cache (precompute) z kodu tej galezi
+        env:
+          DANE_ZRODLO: ${{ inputs.zrodlo }}
+          ZTP_INDEX_URL: ${{ inputs.ztp_index_url }}
         run: |
           set -euo pipefail
           php -v | head -1
